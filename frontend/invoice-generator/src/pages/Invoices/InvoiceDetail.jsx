@@ -428,9 +428,9 @@ const InvoiceDetail = () => {
         <div
           ref={invoiceRef}
           id="invoice-preview"
-          className="bg-white p-6 sm:p-8 md:p-12 rounded-lg shadow-md border border-slate-200 pb-[100vh]"
+          className="bg-white p-6 sm:p-8 md:p-12 rounded-lg shadow-md border border-slate-200"
         >
-          <div className="flex- flex-col sm:flex-row justify-between items-start pb-8 border-b border-slate-200">
+          <div className="flex flex-col sm:flex-row justify-between items-start pb-8 border-b border-slate-200">
             <div>
               <h2 className="text-3xl font-bold text-slate-900">INVOICE</h2>
               <p className="text-sm text-slate-500 mt-2">
@@ -549,8 +549,62 @@ const InvoiceDetail = () => {
               </tbody>
             </table>
           </div>
+
+          <div className="flex justify-end mt-8">
+            <div className="w-full max-w-sm space-y-3 ">
+              <div className="flex text-sm text-slate-600 justify-between ">
+                <span>SubTotal</span>
+                <span>${invoice.subTotal.toFixed(2)}</span>
+              </div>
+              <div className="flex text-sm text-slate-600 justify-between ">
+                <span>Tax</span>
+                <span>${invoice.taxTotal.toFixed(2)}</span>
+              </div>
+              <div className="flex font-semibold text-slate-900 text-lg border-t border-slate-300 pt-3 mt-3 justify-between">
+                <span>Total</span>
+                <span>${invoice.total.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+
+          {invoice.notes && (
+            <div className="mt-8 pt-8 border-t border-slate-300">
+              <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3 ">
+                Notes
+              </h3>
+              <p className="text-sm text-slate-600">{invoice.notes}</p>
+            </div>
+          )}
         </div>
       </div>
+
+      <style>
+        {`
+        @page {
+        padding: 10px;
+        }
+        @media print {
+         body * {
+          visibility: hidden;  
+         }
+         #invoice-content-wrapper,#invoice-content-wrapper * {
+          visibility: visible;  
+         } 
+          #invoice-content-wrapper {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+         }
+          #invoice-preview{
+          box-shadow: none;
+          border: none;
+          border-radius:0;
+          padding:0;
+          }
+        }
+        `}
+      </style>
     </>
   );
 };

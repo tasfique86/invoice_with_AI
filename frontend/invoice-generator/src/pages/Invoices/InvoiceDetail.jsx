@@ -16,6 +16,7 @@ import {
 import CreateInvoice from "./CreateInvoice";
 import Button from "../../components/ui/Button";
 import ReminderModal from "../../components/invoices/ReminderModal";
+import { formatCurrency } from "../../utils/helper";
 
 const InvoiceDetail = () => {
   const { id } = useParams();
@@ -144,248 +145,6 @@ const InvoiceDetail = () => {
       </div>
     );
   }
-
-  // return (
-  //   <div className="space-y-6 max-w-5xl mx-auto pb-16">
-  //     <ReminderModal
-  //       isOpen={isReminderModalOpen}
-  //       onClose={() => setIsReminderModalOpen(false)}
-  //       invoiceId={invoice._id || id}
-  //     />
-
-  //     {/* Top Action Bar (hidden when printing) */}
-  //     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 print:hidden">
-  //       <div className="flex items-center gap-3">
-  //         <Button
-  //           variant="secondary"
-  //           size="small"
-  //           icon={ArrowLeft}
-  //           onClick={() => navigate("/invoices")}
-  //         >
-  //           Back
-  //         </Button>
-  //         <span
-  //           className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
-  //             invoice.status === "Paid"
-  //               ? "bg-emerald-100 text-emerald-800"
-  //               : invoice.status === "Pending"
-  //                 ? "bg-amber-100 text-amber-800"
-  //                 : "bg-red-100 text-red-800"
-  //           }`}
-  //         >
-  //           {invoice.status}
-  //         </span>
-  //       </div>
-
-  //       <div className="flex flex-wrap items-center gap-2">
-  //         <Button
-  //           variant="secondary"
-  //           size="small"
-  //           onClick={handleStatusChange}
-  //           isLoading={statusLoading}
-  //         >
-  //           {invoice.status === "Paid" ? "Mark Unpaid" : "Mark Paid"}
-  //         </Button>
-
-  //         <Button
-  //           variant="secondary"
-  //           size="small"
-  //           icon={Edit}
-  //           onClick={() => setIsEditing(true)}
-  //         >
-  //           Edit
-  //         </Button>
-
-  //         {invoice.status !== "Paid" && (
-  //           <Button
-  //             variant="secondary"
-  //             size="small"
-  //             icon={Mail}
-  //             onClick={() => setIsReminderModalOpen(true)}
-  //           >
-  //             Reminder
-  //           </Button>
-  //         )}
-
-  //         <Button
-  //           variant="secondary"
-  //           size="small"
-  //           icon={Printer}
-  //           onClick={handlePrint}
-  //         >
-  //           Print
-  //         </Button>
-
-  //         <Button
-  //           variant="ghost"
-  //           size="small"
-  //           className="text-red-600 hover:bg-red-50 hover:text-red-700"
-  //           icon={Trash2}
-  //           onClick={handleDelete}
-  //         >
-  //           Delete
-  //         </Button>
-  //       </div>
-  //     </div>
-
-  //     {/* Printable Invoice Sheet */}
-  //     <div
-  //       ref={invoiceRef}
-  //       className="bg-white border border-slate-200 rounded-xl shadow-sm p-6 sm:p-10 md:p-12 print:border-none print:shadow-none print:p-0"
-  //     >
-  //       {/* Top Header Row: Sender Details & Invoice Title */}
-  //       <div className="flex flex-col sm:flex-row justify-between items-start gap-6 border-b border-slate-200 pb-8">
-  //         <div>
-  //           <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-  //             From
-  //           </span>
-  //           <h1 className="text-2xl font-bold text-slate-900 mt-1">
-  //             {invoice.billFrom?.businessName || "My Business"}
-  //           </h1>
-  //           {invoice.billFrom?.email && (
-  //             <p className="text-sm text-slate-600 mt-1">
-  //               {invoice.billFrom.email}
-  //             </p>
-  //           )}
-  //           {invoice.billFrom?.phone && (
-  //             <p className="text-sm text-slate-600">{invoice.billFrom.phone}</p>
-  //           )}
-  //           {invoice.billFrom?.address && (
-  //             <p className="text-sm text-slate-600 whitespace-pre-line mt-1">
-  //               {invoice.billFrom.address}
-  //             </p>
-  //           )}
-  //         </div>
-
-  //         <div className="sm:text-right">
-  //           <span className="inline-block px-3 py-1 bg-blue-50 text-blue-900 font-bold rounded text-xs tracking-wider mb-2">
-  //             INVOICE
-  //           </span>
-  //           <p className="text-xl font-bold text-slate-900">
-  //             #{invoice.invoiceNumber}
-  //           </p>
-  //           <div className="text-sm text-slate-600 mt-3 space-y-1">
-  //             <p>
-  //               <span className="font-medium text-slate-700">Date: </span>
-  //               {moment(invoice.invoiceDate).format("MMM D, YYYY")}
-  //             </p>
-  //             <p>
-  //               <span className="font-medium text-slate-700">Due Date: </span>
-  //               {moment(invoice.dueDate).format("MMM D, YYYY")}
-  //             </p>
-  //             {invoice.paymentTerms && (
-  //               <p>
-  //                 <span className="font-medium text-slate-700">Terms: </span>
-  //                 {invoice.paymentTerms}
-  //               </p>
-  //             )}
-  //           </div>
-  //         </div>
-  //       </div>
-
-  //       {/* Bill To Section */}
-  //       <div className="py-6 border-b border-slate-200">
-  //         <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-  //           Billed To
-  //         </span>
-  //         <h2 className="text-lg font-bold text-slate-900 mt-1">
-  //           {invoice.billTo?.clientName}
-  //         </h2>
-  //         {invoice.billTo?.email && (
-  //           <p className="text-sm text-slate-600 mt-1">
-  //             {invoice.billTo.email}
-  //           </p>
-  //         )}
-  //         {invoice.billTo?.phone && (
-  //           <p className="text-sm text-slate-600">{invoice.billTo.phone}</p>
-  //         )}
-  //         {invoice.billTo?.address && (
-  //           <p className="text-sm text-slate-600 whitespace-pre-line mt-1">
-  //             {invoice.billTo.address}
-  //           </p>
-  //         )}
-  //       </div>
-
-  //       {/* Line Items Table */}
-  //       <div className="py-6 overflow-x-auto">
-  //         <table className="w-full text-left border-collapse">
-  //           <thead>
-  //             <tr className="border-b border-slate-200 text-xs font-semibold uppercase text-slate-500 tracking-wider">
-  //               <th className="py-3 pr-4">Description</th>
-  //               <th className="py-3 px-4 text-center">Qty</th>
-  //               <th className="py-3 px-4 text-right">Unit Price</th>
-  //               <th className="py-3 px-4 text-right">Tax (%)</th>
-  //               <th className="py-3 pl-4 text-right">Amount</th>
-  //             </tr>
-  //           </thead>
-  //           <tbody className="divide-y divide-slate-100 text-sm">
-  //             {invoice.items?.map((item, index) => {
-  //               const itemTotal =
-  //                 item.total ??
-  //                 item.quantity *
-  //                   item.unitPrice *
-  //                   (1 + (item.taxPercent || 0) / 100);
-  //               return (
-  //                 <tr key={index} className="text-slate-700">
-  //                   <td className="py-4 pr-4 font-medium text-slate-900">
-  //                     {item.name}
-  //                   </td>
-  //                   <td className="py-4 px-4 text-center">{item.quantity}</td>
-  //                   <td className="py-4 px-4 text-right">
-  //                     ${Number(item.unitPrice || 0).toFixed(2)}
-  //                   </td>
-  //                   <td className="py-4 px-4 text-right">
-  //                     {item.taxPercent || 0}%
-  //                   </td>
-  //                   <td className="py-4 pl-4 text-right font-semibold text-slate-900">
-  //                     ${Number(itemTotal).toFixed(2)}
-  //                   </td>
-  //                 </tr>
-  //               );
-  //             })}
-  //           </tbody>
-  //         </table>
-  //       </div>
-
-  //       {/* Notes & Summary Section */}
-  //       <div className="flex flex-col md:flex-row justify-between items-start pt-6 border-t border-slate-200 gap-6">
-  //         <div className="w-full md:w-1/2">
-  //           {invoice.notes && (
-  //             <div className="bg-slate-50 rounded-lg p-4 border border-slate-100">
-  //               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
-  //                 Notes & Terms
-  //               </h3>
-  //               <p className="text-sm text-slate-600 whitespace-pre-line">
-  //                 {invoice.notes}
-  //               </p>
-  //             </div>
-  //           )}
-  //         </div>
-
-  //         <div className="w-full md:w-5/12 space-y-2">
-  //           <div className="flex justify-between text-sm text-slate-600">
-  //             <span>Subtotal</span>
-  //             <span className="font-medium text-slate-900">
-  //               ${Number(invoice.subTotal || 0).toFixed(2)}
-  //             </span>
-  //           </div>
-  //           <div className="flex justify-between text-sm text-slate-600">
-  //             <span>Tax Total</span>
-  //             <span className="font-medium text-slate-900">
-  //               ${Number(invoice.taxTotal || 0).toFixed(2)}
-  //             </span>
-  //           </div>
-  //           <div className="flex justify-between text-base font-bold text-slate-900 border-t border-slate-200 pt-3 mt-2">
-  //             <span>Total Due</span>
-  //             <span className="text-blue-900 text-xl font-bold">
-  //               ${Number(invoice.total || 0).toFixed(2)}
-  //             </span>
-  //           </div>
-  //         </div>
-  //       </div>
-  //     </div>
-  //   </div>
-  // );
 
   return (
     <>
@@ -538,10 +297,10 @@ const InvoiceDetail = () => {
                         {item.quantity}
                       </td>
                       <td className="px-4 py-4 sm:px-6 text-right  font-medium text-slate-900">
-                        ${item.unitPrice.toFixed(2)}
+                        {formatCurrency(item.unitPrice)}
                       </td>
                       <td className="px-4 py-4 sm:px-6 text-right font-medium text-slate-900">
-                        ${item.total.toFixed(2)}
+                        {formatCurrency(item.total)}
                       </td>
                     </tr>
                   );
@@ -554,15 +313,15 @@ const InvoiceDetail = () => {
             <div className="w-full max-w-sm space-y-3 ">
               <div className="flex text-sm text-slate-600 justify-between ">
                 <span>SubTotal</span>
-                <span>${invoice.subTotal.toFixed(2)}</span>
+                <span>{formatCurrency(invoice.subTotal)}</span>
               </div>
               <div className="flex text-sm text-slate-600 justify-between ">
                 <span>Tax</span>
-                <span>${invoice.taxTotal.toFixed(2)}</span>
+                <span>{formatCurrency(invoice.taxTotal)}</span>
               </div>
               <div className="flex font-semibold text-slate-900 text-lg border-t border-slate-300 pt-3 mt-3 justify-between">
                 <span>Total</span>
-                <span>${invoice.total.toFixed(2)}</span>
+                <span>{formatCurrency(invoice.total)}</span>
               </div>
             </div>
           </div>

@@ -3,6 +3,7 @@ import {
   BarChart2,
   Mail,
   FileText,
+  FileClock,
   LayoutDashboard,
   Plus,
   Users,
@@ -100,6 +101,11 @@ export const NAVIGATION_MENU = [
     id: "invoices/new",
     name: "Create Invoice",
     icon: Plus,
+  },
+  {
+    id: "drafts",
+    name: "Drafts",
+    icon: FileClock,
   },
   {
     id: "profile",

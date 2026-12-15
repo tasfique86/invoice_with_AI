@@ -8,6 +8,7 @@ import ProtectedRoute from "./components/auth/ProtectedRoute.jsx";
 import Dashboard from "./pages/Dashboard/Dashboard.jsx";
 import AllInvoices from "./pages/Invoices/AllInvoices.jsx";
 import CreateInvoice from "./pages/Invoices/CreateInvoice.jsx";
+import DraftInvoices from "./pages/Invoices/DraftInvoices.jsx";
 import InvoiceDetail from "./pages/Invoices/InvoiceDetail.jsx";
 import { Navigate } from "react-router-dom";
 import ProfilePage from "./pages/Profile/ProfilePage.jsx";
@@ -28,6 +29,7 @@ function App() {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="invoices" element={<AllInvoices />} />
             <Route path="invoices/new" element={<CreateInvoice />} />
+            <Route path="drafts" element={<DraftInvoices />} />
             <Route path="invoices/:id" element={<InvoiceDetail />} />
             <Route path="profile" element={<ProfilePage />} />
           </Route>

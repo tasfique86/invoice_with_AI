@@ -1,9 +1,10 @@
 import moment from "moment";
-import { DollarSign, FileText, Loader2, Plus } from "lucide-react";
+import { Banknote, FileText, Loader2, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { axiosInstance } from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPath";
+import { formatCurrency } from "../../utils/helper";
 import Button from "../../components/ui/Button";
 import AIInsightsCard from "../../components/AIInsightsCard";
 const Dashboard = () => {
@@ -56,15 +57,15 @@ const Dashboard = () => {
       color: "blue",
     },
     {
-      icon: DollarSign,
+      icon: Banknote,
       label: "Total Paid",
-      value: `${stats.totalPaid.toFixed(2)}`,
+      value: formatCurrency(stats.totalPaid),
       color: "emerald",
     },
     {
-      icon: DollarSign,
+      icon: Banknote,
       label: "Total Unpaid",
-      value: `${stats.totalUnpaid.toFixed(2)}`,
+      value: formatCurrency(stats.totalUnpaid),
       color: "red",
     },
   ];
@@ -169,7 +170,7 @@ const Dashboard = () => {
                       </div>
                     </td>
                     <td className="px-4 py-6 whitespace-nowrap text-sm text-slate-800">
-                      ${invoice.total.toFixed(2)}
+                      {formatCurrency(invoice.total)}
                     </td>
                     <td className="px-4 py-6 whitespace-nowrap">
                       <span

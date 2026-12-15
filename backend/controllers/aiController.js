@@ -93,7 +93,7 @@ const generateReminderEmail = async (req, res) => {
 
     -Client Name: ${invoice.billTo.clientName}
     -Invoice Number: ${invoice.invoiceNumber}
-    -amount Due : $${invoice.total.toFixed(2)}
+    -amount Due : ৳${invoice.total.toFixed(2)} (BDT)
     -Due Date: ${new Date(invoice.dueDate).toLocaleDateString()}
 
     The tone should be frinedly but clear. Keep it concise. Start the email with "Subject:"
@@ -138,13 +138,13 @@ const getDashboardSummary = async (req, res) => {
     - Total Number of Invoices : ${totalInvoices}
     - Total Paid Invoices: ${paidInvoices.length}
     - Total Unpaid/pending Invoices: ${unpaidInvoices.length}
-    - Total Revenue from paid invoices: $${totalRevenue.toFixed(2)}
-    - Total Outstanding amount from unpaid/pending invoices: $${totalOutstanding.toFixed(2)}
+    - Total Revenue from paid invoices: ৳${totalRevenue.toFixed(2)}
+    - Total Outstanding amount from unpaid/pending invoices: ৳${totalOutstanding.toFixed(2)}
     - Recent invoices (last 5 ) : ${invoices
       .slice(0, 5)
       .map(
         (inv) =>
-          `Invoice #${inv.invoiceNumber} for ${inv.total.toFixed(2)} with status ${inv.status}`,
+          `Invoice #${inv.invoiceNumber} for ৳${inv.total.toFixed(2)} with status ${inv.status}`,
       )
       .join(" ")}
     `;

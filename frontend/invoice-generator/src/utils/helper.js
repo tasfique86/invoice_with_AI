@@ -1,3 +1,11 @@
+export const CURRENCY_SYMBOL = "৳";
+
+export const formatCurrency = (amount) => {
+  const num = Number(amount);
+  const safeNum = Number.isFinite(num) ? num : 0;
+  return `${CURRENCY_SYMBOL}${safeNum.toFixed(2)}`;
+};
+
 export const validateEmail = (email) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!email) return "Email is required";

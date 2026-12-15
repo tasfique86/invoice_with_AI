@@ -1,11 +1,16 @@
 import { useState, useEffect } from "react";
 import { Briefcase, LogOut, Menu, X } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import ProfileDropdown from "./ProfileDropdown";
 import { NAVIGATION_MENU } from "../../utils/data";
+import {
+  DRAFTS_UPDATED_EVENT,
+  getDraftStorageKey,
+  getDrafts,
+} from "../../utils/invoiceDrafts";
 
-const NavigationItems = ({ item, isActive, isCollapse, onClick }) => {
+const NavigationItems = ({ item, isActive, isCollapse, onClick, badgeCount }) => {
   const Icon = item.icon;
 
   return (
@@ -22,7 +27,16 @@ const NavigationItems = ({ item, isActive, isCollapse, onClick }) => {
           isActive ? "text-blue-900" : "text-gray-500"
         }`}
       />
-      {!isCollapse && <span className="ml-3 truncate">{item.id} </span>}
+      {!isCollapse && (
+        <>
+          <span className="ml-3 truncate flex-1 text-left">{item.name}</span>
+          {badgeCount > 0 && (
+            <span className="ml-2 inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+              {badgeCount}
+            </span>
+          )}
+        </>
+      )}
     </button>
   );
 };
@@ -32,11 +46,40 @@ const DashboardLayout = ({ children, activeMenu }) => {
 
   console.log("User ", user);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [activeNavItem, setActiveNavItem] = useState(activeMenu || "dashboard");
+  const [draftCount, setDraftCount] = useState(() => getDrafts(user).length);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+
+  const currentPath = location.pathname.replace(/^\//, "");
+  const matchedNav = NAVIGATION_MENU.find((item) => item.id === currentPath);
+  const activeNavItem =
+    matchedNav?.id ||
+    (currentPath.startsWith("invoices/")
+      ? "invoices"
+      : activeMenu || "dashboard");
+
+  useEffect(() => {
+    const updateDraftCount = () => {
+      setDraftCount(getDrafts(user).length);
+    };
+
+    const handleStorage = (event) => {
+      if (!event.key || event.key === getDraftStorageKey(user)) {
+        updateDraftCount();
+      }
+    };
+
+    window.addEventListener(DRAFTS_UPDATED_EVENT, updateDraftCount);
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      window.removeEventListener(DRAFTS_UPDATED_EVENT, updateDraftCount);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, [user]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -59,7 +102,6 @@ const DashboardLayout = ({ children, activeMenu }) => {
   }, [profileDropdownOpen]);
 
   const handleNavigation = (itemId) => {
-    setActiveNavItem(itemId);
     navigate(`/${itemId}`);
     if (isMobile) {
       setSidebarOpen(false);
@@ -110,6 +152,7 @@ const DashboardLayout = ({ children, activeMenu }) => {
               isActive={activeNavItem === item.id}
               onClick={handleNavigation}
               isCollapse={sidebarCollapsed}
+              badgeCount={item.id === "drafts" ? draftCount : 0}
             />
           ))}
         </nav>

@@ -82,7 +82,7 @@ function CreateWithAIModal({ isOpen, onClose }) {
               label="Paste Invoice Text Here"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="e.g., 'Invoice for ClientCorp: 2 hours of design work at $150/hr and 1 logo for $800' "
+              placeholder="e.g., 'Invoice for ClientCorp: 2 hours of design work at ৳1500/hr and 1 logo for ৳8000' "
               rows={8}
             />
           </div>

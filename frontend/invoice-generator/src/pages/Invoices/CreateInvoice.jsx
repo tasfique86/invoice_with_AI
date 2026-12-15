@@ -1,58 +1,102 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import moment from "moment";
 import toast from "react-hot-toast";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPath";
 import { useAuth } from "../../context/AuthContext";
+import {
+  deleteDraft,
+  getDraftById,
+  hasMeaningfulDraftData,
+  upsertDraft,
+} from "../../utils/invoiceDrafts";
 
 import InputField from "../../components/ui/InputField";
 import TextAreaField from "../../components/ui/TextAreaField";
 import Button from "../../components/ui/Button";
 import { Plus, Trash2 } from "lucide-react";
 import SelectedField from "../../components/ui/SelectedField";
+import QuickAddItemsSection from "../../components/invoices/QuickAddItemsSection";
+import { formatCurrency } from "../../utils/helper";
 
-const CreateInvoice = ({ existingInvoice, onSave } = {}) => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { user } = useAuth();
+const DEFAULT_ITEM = {
+  name: "",
+  quantity: 1,
+  unitPrice: 0,
+  taxPercent: 0,
+};
 
-  const defaultItem = {
-    name: "",
-    quantity: 1,
-    unitPrice: 0,
-    taxPercent: 0,
-  };
+const buildEmptyFormData = (currentUser, invoiceNumber = "") => ({
+  invoiceNumber,
+  invoiceDate: new Date().toISOString().split("T")[0],
+  dueDate: "",
+  billFrom: {
+    businessName: currentUser?.businessName || "",
+    email: currentUser?.email || "",
+    address: currentUser?.address || "",
+    phone: currentUser?.phone || "",
+  },
+  billTo: { clientName: "", email: "", address: "", phone: "" },
+  items: [{ ...DEFAULT_ITEM }],
+  notes: "",
+  paymentTerms: "Net 15",
+});
 
-  const [formData, setFormData] = useState(
-    existingInvoice || {
-      invoiceNumber: "",
-      invoiceDate: new Date().toISOString().split("T")[0],
-      dueDate: "",
-      billFrom: {
-        businessName: user?.businessName || "",
-        email: user?.email || "",
-        address: user?.address || "",
-        phone: user?.phone || "",
+const getInitialInvoiceState = (existingInvoice, user, locationState) => {
+  if (existingInvoice) {
+    return {
+      formData: {
+        ...existingInvoice,
+        invoiceDate: moment(existingInvoice.invoiceDate).format("YYYY-MM-DD"),
+        dueDate: moment(existingInvoice.dueDate).format("YYYY-MM-DD"),
       },
-      billTo: { clientName: "", email: "", address: "", phone: "" },
-      items: [{ name: "", quantity: 1, unitPrice: 0, taxPercent: 0 }],
-      notes: "",
-      paymentTerms: "Net 15",
-    },
-  );
+      draftId: null,
+      shouldAutoSaveOnMount: false,
+    };
+  }
 
-  const [loading, setLoading] = useState(false);
-  const [isGeneratingNumber, setIsGeneratingNumber] =
-    useState(!existingInvoice);
+  const draftId = locationState?.draftId;
+  if (draftId) {
+    const savedDraft = getDraftById(user, draftId);
+    if (savedDraft) {
+      return {
+        formData: {
+          ...buildEmptyFormData(user),
+          ...savedDraft.data,
+          invoiceNumber: "",
+          billFrom: {
+            businessName:
+              savedDraft.data.billFrom?.businessName ||
+              user?.businessName ||
+              "",
+            email: savedDraft.data.billFrom?.email || user?.email || "",
+            address: savedDraft.data.billFrom?.address || user?.address || "",
+            phone: savedDraft.data.billFrom?.phone || user?.phone || "",
+          },
+          billTo: {
+            clientName: savedDraft.data.billTo?.clientName || "",
+            email: savedDraft.data.billTo?.email || "",
+            address: savedDraft.data.billTo?.address || "",
+            phone: savedDraft.data.billTo?.phone || "",
+          },
+          items: savedDraft.data.items?.length
+            ? savedDraft.data.items
+            : [{ ...DEFAULT_ITEM }],
+        },
+        draftId: savedDraft.id,
+        shouldAutoSaveOnMount: false,
+      };
+    }
+  }
 
-  useEffect(() => {
-    const rawAiData = location.state?.aiData;
-    const aiData = rawAiData?.data || rawAiData;
-
-    if (aiData) {
-      setFormData((prev) => ({
-        ...prev,
+  const rawAiData = locationState?.aiData;
+  const aiData = rawAiData?.data || rawAiData;
+  if (aiData) {
+    const newDraftId = `draft_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    return {
+      formData: {
+        ...buildEmptyFormData(user),
         billTo: {
           clientName: aiData.clientName || "",
           email: aiData.email || "",
@@ -66,53 +110,125 @@ const CreateInvoice = ({ existingInvoice, onSave } = {}) => {
               unitPrice: Number(item.unitPrice) || 0,
               taxPercent: Number(item.taxPercent) || 0,
             }))
-          : [defaultItem],
-      }));
+          : [{ ...DEFAULT_ITEM }],
+      },
+      draftId: newDraftId,
+      shouldAutoSaveOnMount: true,
+    };
+  }
+
+  return {
+    formData: buildEmptyFormData(user),
+    draftId: null,
+    shouldAutoSaveOnMount: false,
+  };
+};
+
+const CreateInvoiceForm = ({ existingInvoice, onSave }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
+
+  const [initialState] = useState(() =>
+    getInitialInvoiceState(existingInvoice, user, location.state),
+  );
+  const [formData, setFormData] = useState(initialState.formData);
+  const [loading, setLoading] = useState(false);
+  const [isGeneratingNumber, setIsGeneratingNumber] =
+    useState(!existingInvoice);
+  const [activeDraftId, setActiveDraftId] = useState(initialState.draftId);
+
+  const activeDraftIdRef = useRef(initialState.draftId);
+
+  useEffect(() => {
+    if (
+      !existingInvoice &&
+      user &&
+      initialState.shouldAutoSaveOnMount &&
+      hasMeaningfulDraftData(initialState.formData)
+    ) {
+      upsertDraft(user, initialState.draftId, initialState.formData);
     }
-    if (existingInvoice) {
-      setFormData({
-        ...existingInvoice,
-        invoiceDate: moment(existingInvoice.invoiceDate).format("YYYY-MM-DD"),
-        dueDate: moment(existingInvoice.dueDate).format("YYYY-MM-DD"),
-      });
-    } else {
-      const generateNewInvoiceNumber = async () => {
-        setIsGeneratingNumber(true);
-        try {
-          const response = await axiosInstance.get(API_PATHS.INVOICE.GET_ALL);
-          const invoices = response?.data || [];
-          let maxNum = 0;
+  }, [existingInvoice, user, initialState]);
 
-          invoices.forEach((inv) => {
-            const num = Number.parseInt(
-              inv.invoiceNumber?.split("-")[1] || "0",
-              10,
-            );
-            if (!Number.isNaN(num) && num > maxNum) maxNum = num;
-          });
+  useEffect(() => {
+    if (existingInvoice) return;
 
-          const newInvoiceNumber = `INV-${String(maxNum + 1).padStart(3, "0")}`;
+    let isCancelled = false;
+
+    const generateNewInvoiceNumber = async () => {
+      setIsGeneratingNumber(true);
+      try {
+        const response = await axiosInstance.get(API_PATHS.INVOICE.GET_ALL);
+        const invoices = response?.data || [];
+        let maxNum = 0;
+
+        invoices.forEach((inv) => {
+          const num = Number.parseInt(
+            inv.invoiceNumber?.split("-")[1] || "0",
+            10,
+          );
+          if (!Number.isNaN(num) && num > maxNum) maxNum = num;
+        });
+
+        const newInvoiceNumber = `INV-${String(maxNum + 1).padStart(3, "0")}`;
+        if (!isCancelled) {
           setFormData((prev) => ({ ...prev, invoiceNumber: newInvoiceNumber }));
-        } catch (error) {
-          console.error("Failed to generate invoice number", error);
+        }
+      } catch (error) {
+        console.error("Failed to generate invoice number", error);
+        const fallbackNumber = `INV-${Date.now().toString().slice(-5)}`;
+        if (!isCancelled) {
           setFormData((prev) => ({
             ...prev,
-            invoiceNumber: `INV-${Date.now().toString().slice(-5)}`,
+            invoiceNumber: fallbackNumber,
           }));
-        } finally {
+        }
+      } finally {
+        if (!isCancelled) {
           setIsGeneratingNumber(false);
         }
-      };
+      }
+    };
 
-      generateNewInvoiceNumber();
+    generateNewInvoiceNumber();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [existingInvoice]);
+
+  const syncDraft = (nextFormData) => {
+    if (existingInvoice || !user) return;
+
+    if (hasMeaningfulDraftData(nextFormData)) {
+      const savedDraft = upsertDraft(
+        user,
+        activeDraftIdRef.current,
+        nextFormData,
+      );
+      if (activeDraftIdRef.current !== savedDraft.id) {
+        activeDraftIdRef.current = savedDraft.id;
+        setActiveDraftId(savedDraft.id);
+      }
+    } else if (activeDraftIdRef.current) {
+      deleteDraft(user, activeDraftIdRef.current);
+      activeDraftIdRef.current = null;
+      setActiveDraftId(null);
     }
-  }, [existingInvoice, user, location.state]);
+  };
+
+  const updateFormAndDraft = (updater) => {
+    const next = typeof updater === "function" ? updater(formData) : updater;
+    setFormData(next);
+    syncDraft(next);
+  };
 
   const handleInputChange = (e, section, index) => {
     const { name, value } = e.target;
 
     if (section) {
-      setFormData((prev) => ({
+      updateFormAndDraft((prev) => ({
         ...prev,
         [section]: {
           ...prev[section],
@@ -120,27 +236,92 @@ const CreateInvoice = ({ existingInvoice, onSave } = {}) => {
         },
       }));
     } else if (index !== undefined) {
-      const newItems = [...formData.items];
-      newItems[index] = { ...newItems[index], [name]: value };
-      setFormData((prev) => ({ ...prev, items: newItems }));
+      updateFormAndDraft((prev) => {
+        const newItems = [...prev.items];
+        newItems[index] = { ...newItems[index], [name]: value };
+        return { ...prev, items: newItems };
+      });
     } else {
-      setFormData((prev) => ({ ...prev, [name]: value }));
+      updateFormAndDraft((prev) => ({ ...prev, [name]: value }));
     }
   };
 
   const handleAddItem = () => {
-    setFormData({
-      ...formData,
-      items: [
-        ...formData.items,
-        { name: "", quantity: 1, unitPrice: 0, taxPercent: 0 },
-      ],
-    });
+    updateFormAndDraft((prev) => ({
+      ...prev,
+      items: [...prev.items, { ...DEFAULT_ITEM }],
+    }));
   };
 
   const handleRemoveItem = (index) => {
-    const newItems = formData.items.filter((_, i) => i !== index);
-    setFormData({ ...formData, items: newItems });
+    updateFormAndDraft((prev) => ({
+      ...prev,
+      items: prev.items.filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleQuickAddItem = (quickItem) => {
+    const quantityToAdd = Number(quickItem.defaultQuantity) || 1;
+    const unitPrice = Number(quickItem.unitPrice) || 0;
+    const taxPercent = Number(quickItem.taxPercent) || 0;
+    const itemName = quickItem.name?.trim() || "";
+
+    updateFormAndDraft((prev) => {
+      const currentItems = prev.items || [];
+
+      // If the only row is the initial blank placeholder row, replace it
+      if (
+        currentItems.length === 1 &&
+        !currentItems[0].name?.trim() &&
+        Number(currentItems[0].unitPrice || 0) === 0 &&
+        Number(currentItems[0].taxPercent || 0) === 0
+      ) {
+        return {
+          ...prev,
+          items: [
+            {
+              name: itemName,
+              quantity: quantityToAdd,
+              unitPrice,
+              taxPercent,
+            },
+          ],
+        };
+      }
+
+      // If an identical item already exists, increment its quantity
+      const existingIndex = currentItems.findIndex(
+        (item) =>
+          item.name?.trim().toLowerCase() === itemName.toLowerCase() &&
+          Number(item.unitPrice || 0) === unitPrice &&
+          Number(item.taxPercent || 0) === taxPercent,
+      );
+
+      if (existingIndex !== -1) {
+        const updatedItems = [...currentItems];
+        updatedItems[existingIndex] = {
+          ...updatedItems[existingIndex],
+          quantity:
+            Number(updatedItems[existingIndex].quantity || 0) + quantityToAdd,
+        };
+        return { ...prev, items: updatedItems };
+      }
+
+      return {
+        ...prev,
+        items: [
+          ...currentItems,
+          {
+            name: itemName,
+            quantity: quantityToAdd,
+            unitPrice,
+            taxPercent,
+          },
+        ],
+      };
+    });
+
+    toast.success(`Added "${itemName}" to invoice`);
   };
 
   // const subtotal = formData.items.reduce((sum, item) => {
@@ -189,6 +370,11 @@ const CreateInvoice = ({ existingInvoice, onSave } = {}) => {
     } else {
       try {
         await axiosInstance.post(API_PATHS.INVOICE.CREATE, finalFormData);
+        if (activeDraftIdRef.current) {
+          deleteDraft(user, activeDraftIdRef.current);
+          activeDraftIdRef.current = null;
+          setActiveDraftId(null);
+        }
         toast.success("Invoice created successfully");
         navigate("/invoices");
       } catch (error) {
@@ -202,9 +388,16 @@ const CreateInvoice = ({ existingInvoice, onSave } = {}) => {
   return (
     <form onSubmit={handleSubmit} className="space-y-8 pb-[100vh]">
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold text-slate-900">
-          {existingInvoice ? "Edit Invoice" : "Create Invoice"}
-        </h2>
+        <div>
+          <h2 className="text-xl font-semibold text-slate-900">
+            {existingInvoice ? "Edit Invoice" : "Create Invoice"}
+          </h2>
+          {!existingInvoice && activeDraftId && (
+            <p className="text-xs text-slate-500 mt-0.5">
+              Auto-saved to Drafts
+            </p>
+          )}
+        </div>
         <Button type="submit" isLoading={loading || isGeneratingNumber}>
           {existingInvoice ? "Save Changes" : "Save Invoice"}
         </Button>
@@ -298,6 +491,8 @@ const CreateInvoice = ({ existingInvoice, onSave } = {}) => {
         </div>
       </div>
 
+      <QuickAddItemsSection onAddItem={handleQuickAddItem} />
+
       <div className="bg-white border border-slate-200 rounded-lg shadow-sm shadow-gray-100 overflow-hidden ">
         <div className="p-4 sm:p-6 border-b border-slate-200 bg-slate-50">
           <h3 className="text-lg font-semibold text-slate-900">Items</h3>
@@ -370,12 +565,11 @@ const CreateInvoice = ({ existingInvoice, onSave } = {}) => {
                     />
                   </td>
                   <td className="px-2 sm:px-6 py-4 text-sm text-slate-500">
-                    $
-                    {(
+                    {formatCurrency(
                       (item.quantity || 0) *
-                      (item.unitPrice || 0) *
-                      (1 + (item.taxPercent || 0) / 100)
-                    ).toFixed(2)}
+                        (item.unitPrice || 0) *
+                        (1 + (item.taxPercent || 0) / 100),
+                    )}
                   </td>
                   <td className="px-2 sm:px-6 py-4">
                     <Button
@@ -427,20 +621,35 @@ const CreateInvoice = ({ existingInvoice, onSave } = {}) => {
           <div className="space-y-4">
             <div className="flex justify-between text-sm text-slate-600">
               <p>SubTotal: </p>
-              <p>${subtotal.toFixed(2)}</p>
+              <p>{formatCurrency(subtotal)}</p>
             </div>
             <div className="flex justify-between text-sm text-slate-600">
               <p>Tax: </p>
-              <p>${taxTotal.toFixed(2)}</p>
+              <p>{formatCurrency(taxTotal)}</p>
             </div>
             <div className="flex justify-between text-lg font-semibold  text-slate-900 border-t border-slate-200 pt-4 mt-4">
               <p>Total: </p>
-              <p>${total.toFixed(2)}</p>
+              <p>{formatCurrency(total)}</p>
             </div>
           </div>
         </div>
       </div>
     </form>
+  );
+};
+
+const CreateInvoice = ({ existingInvoice, onSave } = {}) => {
+  const location = useLocation();
+  const formKey = existingInvoice
+    ? `edit-${existingInvoice._id || "existing"}`
+    : `new-${location.key}`;
+
+  return (
+    <CreateInvoiceForm
+      key={formKey}
+      existingInvoice={existingInvoice}
+      onSave={onSave}
+    />
   );
 };
 

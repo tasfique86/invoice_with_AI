@@ -19,4 +19,10 @@ export const API_PATHS = {
     GENERATE_REMINDER: "/api/ai/generate-reminder", //generate reminder email using ai(POST)
     GET_DASHBOARD_SUMMARY: "/api/ai/dashboard-summary", //generate dashboard summary using ai(GET)
   },
+  QUICK_ITEMS: {
+    GET_ALL: "/api/quick-items", //get all quick items(GET)
+    CREATE: "/api/quick-items", //create new quick item(POST)
+    UPDATE: (id) => `/api/quick-items/${id}`, //update quick item by id(PUT)
+    DELETE: (id) => `/api/quick-items/${id}`, //delete quick item by id(DELETE)
+  },
 };

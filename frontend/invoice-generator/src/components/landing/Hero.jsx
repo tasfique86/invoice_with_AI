@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import HERO_IMG_1 from "../../assets/hero_img_1.png";
 import HERO_IMG from "../../assets/hero_img.png";
 import { useAuth } from "../../context/AuthContext";
 
@@ -39,11 +40,16 @@ const Hero = () => {
             </a>
           </div>
         </div>
-        <div className="mt-12 sm:mt-16 relative max-w-5xl mx-auto">
+        <div className="mt-12 sm:mt-16 relative max-w-5xl mx-auto space-y-8 sm:space-y-12">
+          <img
+            src={HERO_IMG_1}
+            alt="Invoice Dashboard Preview"
+            className="w-full rounded-2xl shadow-2xl shadow-gray-300 border-4 border-gray-200/20"
+          />
           <img
             src={HERO_IMG}
             alt="Invoice Image"
-            className="rounded-2xl shadow-2xl shadow-gray-300 border-4  border-gray-200/20"
+            className="w-full rounded-2xl shadow-2xl shadow-gray-300 border-4 border-gray-200/20"
           />
         </div>
       </div>

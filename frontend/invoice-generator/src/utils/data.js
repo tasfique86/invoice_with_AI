@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Plus,
   Users,
+  Palette,
 } from "lucide-react";
 
 export const FEATURES = [
@@ -106,6 +107,11 @@ export const NAVIGATION_MENU = [
     id: "drafts",
     name: "Drafts",
     icon: FileClock,
+  },
+  {
+    id: "templates",
+    name: "Invoice Design",
+    icon: Palette,
   },
   {
     id: "profile",

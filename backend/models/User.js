@@ -21,6 +21,16 @@ const userSchema = new mongoose.Schema(
     businessName: { type: String, default: "" },
     address: { type: String, default: "" },
     phone: { type: String, default: "" },
+    invoiceTemplate: {
+      type: String,
+      enum: ["classic", "structured", "modern"],
+      default: "classic",
+    },
+    invoicePaperSize: {
+      type: String,
+      enum: ["A4", "A5"],
+      default: "A4",
+    },
   },
   { timestamps: true },
 );

@@ -18,6 +18,7 @@ import Button from "../../components/ui/Button";
 import { Plus, Trash2 } from "lucide-react";
 import SelectedField from "../../components/ui/SelectedField";
 import QuickAddItemsSection from "../../components/invoices/QuickAddItemsSection";
+import { DEFAULT_TEMPLATE_ID } from "../../components/invoices/templates";
 import { formatCurrency } from "../../utils/helper";
 
 const DEFAULT_ITEM = {
@@ -41,6 +42,7 @@ const buildEmptyFormData = (currentUser, invoiceNumber = "") => ({
   items: [{ ...DEFAULT_ITEM }],
   notes: "",
   paymentTerms: "Net 15",
+  template: currentUser?.invoiceTemplate || DEFAULT_TEMPLATE_ID,
 });
 
 const getInitialInvoiceState = (existingInvoice, user, locationState) => {
@@ -359,6 +361,11 @@ const CreateInvoiceForm = ({ existingInvoice, onSave }) => {
     }));
     const finalFormData = {
       ...formData,
+      template:
+        formData.template ||
+        existingInvoice?.template ||
+        user?.invoiceTemplate ||
+        DEFAULT_TEMPLATE_ID,
       items: itemsWithTotal,
       subtotal,
       taxTotal,

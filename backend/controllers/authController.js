@@ -32,6 +32,11 @@ exports.registerUser = async (req, res) => {
         name: user.name,
         email: user.email,
         token: generateToken(user._id),
+        businessName: user.businessName || "",
+        address: user.address || "",
+        phone: user.phone || "",
+        invoiceTemplate: user.invoiceTemplate || "classic",
+        invoicePaperSize: user.invoicePaperSize || "A4",
       });
     } else {
       res.status(400).json({ message: "Invalid user data" });
@@ -60,6 +65,8 @@ exports.loginUser = async (req, res) => {
         businessName: user.businessName || "",
         address: user.address || "",
         phone: user.phone || "",
+        invoiceTemplate: user.invoiceTemplate || "classic",
+        invoicePaperSize: user.invoicePaperSize || "A4",
       });
     } else {
       res.status(401).json({ message: "Invalid email or password" });
@@ -84,6 +91,8 @@ exports.getMe = async (req, res) => {
       businessName: user.businessName || "",
       address: user.address || "",
       phone: user.phone || "",
+      invoiceTemplate: user.invoiceTemplate || "classic",
+      invoicePaperSize: user.invoicePaperSize || "A4",
     });
   } catch (error) {
     res.status(500).json({ message: "Server error" });
@@ -99,9 +108,15 @@ exports.updateUserProfile = async (req, res) => {
     const user = await User.findById(req.user.id);
     if (user) {
       user.name = req.body.name || user.name;
-      user.businessName = req.body.businessName || user.businessName;
-      user.address = req.body.address || user.address;
-      user.phone = req.body.phone || user.phone;
+      user.businessName = req.body.businessName ?? user.businessName;
+      user.address = req.body.address ?? user.address;
+      user.phone = req.body.phone ?? user.phone;
+      if (req.body.invoiceTemplate) {
+        user.invoiceTemplate = req.body.invoiceTemplate;
+      }
+      if (req.body.invoicePaperSize) {
+        user.invoicePaperSize = req.body.invoicePaperSize;
+      }
 
       const updatedUser = await user.save();
       res.status(200).json({
@@ -111,6 +126,8 @@ exports.updateUserProfile = async (req, res) => {
         businessName: updatedUser.businessName || "",
         address: updatedUser.address || "",
         phone: updatedUser.phone || "",
+        invoiceTemplate: updatedUser.invoiceTemplate || "classic",
+        invoicePaperSize: updatedUser.invoicePaperSize || "A4",
       });
     } else {
       res.status(404).json({ message: "User not found" });

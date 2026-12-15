@@ -17,6 +17,7 @@ exports.createInvoice = async (req, res) => {
       items,
       notes,
       paymentTerms,
+      template,
     } = req.body;
 
     let subTotal = 0;
@@ -42,6 +43,7 @@ exports.createInvoice = async (req, res) => {
       subTotal,
       taxTotal,
       total,
+      template: template || user?.invoiceTemplate || "classic",
     });
 
     await invoice.save();
@@ -119,8 +121,13 @@ exports.updateInvoice = async (req, res) => {
       notes,
       paymentTerms,
       status,
+      template,
     } = req.body;
     const invoice = await Invoice.findById(req.params.id);
+
+    if (!invoice) {
+      return res.status(404).json({ message: "Invoice not found" });
+    }
 
     let subTotal = 0;
     let taxTotal = 0;
@@ -147,6 +154,7 @@ exports.updateInvoice = async (req, res) => {
         subTotal,
         taxTotal,
         total,
+        template: template !== undefined ? template : invoice.template || "",
       },
       { new: true },
     );

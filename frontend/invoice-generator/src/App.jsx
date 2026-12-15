@@ -12,6 +12,7 @@ import DraftInvoices from "./pages/Invoices/DraftInvoices.jsx";
 import InvoiceDetail from "./pages/Invoices/InvoiceDetail.jsx";
 import { Navigate } from "react-router-dom";
 import ProfilePage from "./pages/Profile/ProfilePage.jsx";
+import InvoiceDesignPage from "./pages/Templates/InvoiceDesignPage.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
             <Route path="invoices/new" element={<CreateInvoice />} />
             <Route path="drafts" element={<DraftInvoices />} />
             <Route path="invoices/:id" element={<InvoiceDetail />} />
+            <Route path="templates" element={<InvoiceDesignPage />} />
             <Route path="profile" element={<ProfilePage />} />
           </Route>
 

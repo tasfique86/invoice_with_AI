@@ -46,6 +46,10 @@ const invoiceSchema = new mongoose.Schema(
       enum: ["Draft", "Sent", "Paid", "Unpaid", "Overdue", "Cancelled"],
       default: "Unpaid",
     },
+    template: {
+      type: String,
+      default: "",
+    },
   },
   { timestamps: true },
 );

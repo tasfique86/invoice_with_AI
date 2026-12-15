@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { BASE_URL } from "../utils/apiPath";
+import { API_PATHS, BASE_URL } from "../utils/apiPath";
 import { axiosInstance } from "../utils/axiosInstance";
 
 const AuthContext = createContext();
@@ -29,6 +29,20 @@ export const AuthProvider = ({ children }) => {
         const userData = JSON.parse(userStr);
         setUser(userData);
         setIsAuthenticated(true);
+        setLoading(false);
+
+        // Refresh user profile in background so preferences (e.g. invoiceTemplate) stay synced
+        try {
+          const response = await axiosInstance.get(API_PATHS.AUTH.GET_PROFILE);
+          if (response.data) {
+            const mergedUser = { ...userData, ...response.data };
+            setUser(mergedUser);
+            localStorage.setItem("user", JSON.stringify(mergedUser));
+          }
+        } catch (refreshError) {
+          console.error("Background profile sync failed", refreshError);
+        }
+        return;
       }
     } catch (error) {
       console.error("Auth check failed");

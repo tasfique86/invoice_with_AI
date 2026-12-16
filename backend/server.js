@@ -14,7 +14,7 @@ const app = express();
 // Middleware to handle cors
 app.use(
   cors({
-    origin: "*",
+    origin: process.env.CLIENT_URL || "*",
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
   }),
@@ -26,6 +26,11 @@ connectDB();
 //Middleware to handle json and url encoded data
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Health check route
+app.get("/", (req, res) => {
+  res.status(200).json({ message: "Invoice Generator API is running..." });
+});
 
 //Routers here
 app.use("/api/auth", authRoutes);

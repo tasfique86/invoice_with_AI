@@ -20,6 +20,20 @@ const StructuredTemplate = ({ invoice, paperSize = "A4" }) => {
   const isA5 = paperSize === "A5";
   const billFrom = invoice?.billFrom || {};
   const billTo = invoice?.billTo || {};
+  const hasValidDueDate = Boolean(
+    invoice?.dueDate && !Number.isNaN(new Date(invoice.dueDate).getTime()),
+  );
+  const hasPaymentTerms = Boolean(
+    invoice?.paymentTerms &&
+      invoice.paymentTerms.trim() !== "" &&
+      invoice.paymentTerms.toLowerCase() !== "none",
+  );
+  const detailGridCols =
+    hasValidDueDate && hasPaymentTerms
+      ? "sm:grid-cols-[1.6fr_0.8fr_0.8fr_0.8fr]"
+      : hasValidDueDate || hasPaymentTerms
+        ? "sm:grid-cols-[1.8fr_1fr_1fr]"
+        : "sm:grid-cols-[2fr_1fr]";
 
   return (
     <div
@@ -42,6 +56,15 @@ const StructuredTemplate = ({ invoice, paperSize = "A4" }) => {
           >
             {billFrom.businessName}
           </h2>
+          {billFrom.businessDescription && (
+            <p
+              className={`font-medium text-slate-600 mt-1 ${
+                isA5 ? "text-xs" : "text-sm"
+              }`}
+            >
+              {billFrom.businessDescription}
+            </p>
+          )}
 
           <div
             className={`mt-2 space-y-1 text-slate-500 ${
@@ -84,7 +107,7 @@ const StructuredTemplate = ({ invoice, paperSize = "A4" }) => {
 
       {/* ================= BILL TO + INVOICE DETAILS ================= */}
       <div
-        className={`grid grid-cols-1 sm:grid-cols-[1.6fr_0.8fr_0.8fr_0.8fr] gap-5 sm:gap-0 border-b border-slate-200 ${
+        className={`grid grid-cols-1 ${detailGridCols} gap-5 sm:gap-0 border-b border-slate-200 ${
           isA5 ? "py-4" : "py-6"
         }`}
       >
@@ -157,50 +180,54 @@ const StructuredTemplate = ({ invoice, paperSize = "A4" }) => {
         </div>
 
         {/* Due Date */}
-        <div
-          className={`sm:border-l border-slate-300 ${
-            isA5 ? "sm:px-3" : "sm:px-5"
-          }`}
-        >
-          <h3
-            className={`font-semibold text-slate-600 uppercase tracking-wide ${
-              isA5 ? "text-[10px] mb-1.5" : "text-xs sm:text-sm mb-3"
+        {hasValidDueDate && (
+          <div
+            className={`sm:border-l border-slate-300 ${
+              isA5 ? "sm:px-3" : "sm:px-5"
             }`}
           >
-            Due Date
-          </h3>
+            <h3
+              className={`font-semibold text-slate-600 uppercase tracking-wide ${
+                isA5 ? "text-[10px] mb-1.5" : "text-xs sm:text-sm mb-3"
+              }`}
+            >
+              Due Date
+            </h3>
 
-          <p
-            className={`font-medium text-slate-900 whitespace-nowrap ${
-              isA5 ? "text-xs" : "text-sm sm:text-base"
-            }`}
-          >
-            {formatDate(invoice.dueDate)}
-          </p>
-        </div>
+            <p
+              className={`font-medium text-slate-900 whitespace-nowrap ${
+                isA5 ? "text-xs" : "text-sm sm:text-base"
+              }`}
+            >
+              {formatDate(invoice.dueDate)}
+            </p>
+          </div>
+        )}
 
         {/* Payment Terms */}
-        <div
-          className={`sm:border-l border-slate-300 ${
-            isA5 ? "sm:pl-3" : "sm:pl-5"
-          }`}
-        >
-          <h3
-            className={`font-semibold text-slate-600 uppercase tracking-wide ${
-              isA5 ? "text-[10px] mb-1.5" : "text-xs sm:text-sm mb-3"
+        {hasPaymentTerms && (
+          <div
+            className={`sm:border-l border-slate-300 ${
+              isA5 ? "sm:pl-3" : "sm:pl-5"
             }`}
           >
-            Payment Terms
-          </h3>
+            <h3
+              className={`font-semibold text-slate-600 uppercase tracking-wide ${
+                isA5 ? "text-[10px] mb-1.5" : "text-xs sm:text-sm mb-3"
+              }`}
+            >
+              Payment Terms
+            </h3>
 
-          <p
-            className={`font-medium text-slate-900 whitespace-nowrap ${
-              isA5 ? "text-xs" : "text-sm sm:text-base"
-            }`}
-          >
-            {invoice.paymentTerms}
-          </p>
-        </div>
+            <p
+              className={`font-medium text-slate-900 whitespace-nowrap ${
+                isA5 ? "text-xs" : "text-sm sm:text-base"
+              }`}
+            >
+              {invoice.paymentTerms}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* ================= ITEMS TABLE ================= */}

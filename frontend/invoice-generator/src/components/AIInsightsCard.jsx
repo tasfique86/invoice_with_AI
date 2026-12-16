@@ -13,8 +13,9 @@ const AIInsightsCard = () => {
         const response = await axiosInstance.get(
           API_PATHS.AI.GET_DASHBOARD_SUMMARY,
         );
-        console.log("res  ", response);
-        setInsights(response.data.insights || []);
+        const fetchedInsights =
+          response.data?.insights || response.data?.data?.insights || [];
+        setInsights(Array.isArray(fetchedInsights) ? fetchedInsights : []);
       } catch (e) {
         console.error("Failed to fetch AI insights ", e);
         setInsights([]);
@@ -32,12 +33,12 @@ const AIInsightsCard = () => {
         <h3 className="text-lg font-semibold text-slate-900">AI Insights</h3>
       </div>
       {isLoading ? (
-        <div className="space-y-3 animate-pluse">
+        <div className="space-y-3 animate-pulse">
           <div className="h-4 bg-slate-200 rounded w-3/4"></div>
           <div className="h-4 bg-slate-200 rounded w-3/4"></div>
           <div className="h-4 bg-slate-200 rounded w-3/4"></div>
         </div>
-      ) : (
+      ) : insights.length > 0 ? (
         <ul className="space-y-3 list-disc list-inside text-slate-600 ml-3">
           {insights.map((insight, index) => (
             <li key={index} className="">
@@ -45,6 +46,10 @@ const AIInsightsCard = () => {
             </li>
           ))}
         </ul>
+      ) : (
+        <p className="text-sm text-slate-500 ml-1">
+          Unable to load insights right now.
+        </p>
       )}
     </div>
   );

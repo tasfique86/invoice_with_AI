@@ -11,6 +11,14 @@ const ClassicTemplate = ({ invoice, paperSize = "A4" }) => {
   const isA5 = paperSize === "A5";
   const billFrom = invoice?.billFrom || {};
   const billTo = invoice?.billTo || {};
+  const hasValidDueDate = Boolean(
+    invoice?.dueDate && !Number.isNaN(new Date(invoice.dueDate).getTime()),
+  );
+  const hasPaymentTerms = Boolean(
+    invoice?.paymentTerms &&
+      invoice.paymentTerms.trim() !== "" &&
+      invoice.paymentTerms.toLowerCase() !== "none",
+  );
 
   return (
     <div
@@ -33,13 +41,15 @@ const ClassicTemplate = ({ invoice, paperSize = "A4" }) => {
           >
             {billFrom.businessName}
           </h1>
-          <p
-            className={`font-medium text-slate-500 mt-1 ${
-              isA5 ? "text-xs" : "text-sm"
-            }`}
-          >
-            {billFrom.title || "Official Tax Invoice & Receipt"}
-          </p>
+          {billFrom.businessDescription && (
+            <p
+              className={`font-medium text-slate-500 mt-1 ${
+                isA5 ? "text-xs" : "text-sm"
+              }`}
+            >
+              {billFrom.businessDescription}
+            </p>
+          )}
           <div
             className={`text-slate-500 mt-2 space-y-0.5 ${
               isA5 ? "text-[11px]" : "text-xs"
@@ -115,24 +125,26 @@ const ClassicTemplate = ({ invoice, paperSize = "A4" }) => {
               ).toLocaleDateString()}
             </span>
           </div>
-          <div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider mr-2">
-              Due Date:
-            </span>
-            <span className="font-medium text-slate-700">
-              {invoice.dueDate
-                ? new Date(invoice.dueDate).toLocaleDateString()
-                : "—"}
-            </span>
-          </div>
-          <div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider mr-2">
-              Terms:
-            </span>
-            <span className="font-medium text-slate-700">
-              {invoice.paymentTerms}
-            </span>
-          </div>
+          {hasValidDueDate && (
+            <div>
+              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider mr-2">
+                Due Date:
+              </span>
+              <span className="font-medium text-slate-700">
+                {new Date(invoice.dueDate).toLocaleDateString()}
+              </span>
+            </div>
+          )}
+          {hasPaymentTerms && (
+            <div>
+              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider mr-2">
+                Terms:
+              </span>
+              <span className="font-medium text-slate-700">
+                {invoice.paymentTerms}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -176,36 +188,28 @@ const ClassicTemplate = ({ invoice, paperSize = "A4" }) => {
               <tr key={item._id || index}>
                 <td
                   className={`${
-                    isA5
-                      ? "px-3 py-2.5 text-xs"
-                      : "px-4 py-4 sm:px-6 text-sm"
+                    isA5 ? "px-3 py-2.5 text-xs" : "px-4 py-4 sm:px-6 text-sm"
                   } font-medium text-slate-900`}
                 >
                   {item.name}
                 </td>
                 <td
                   className={`${
-                    isA5
-                      ? "px-2 py-2.5 text-xs"
-                      : "px-4 py-4 sm:px-6 text-sm"
+                    isA5 ? "px-2 py-2.5 text-xs" : "px-4 py-4 sm:px-6 text-sm"
                   } text-center font-medium text-slate-900`}
                 >
                   {item.quantity}
                 </td>
                 <td
                   className={`${
-                    isA5
-                      ? "px-3 py-2.5 text-xs"
-                      : "px-4 py-4 sm:px-6 text-sm"
+                    isA5 ? "px-3 py-2.5 text-xs" : "px-4 py-4 sm:px-6 text-sm"
                   } text-right font-medium text-slate-900 whitespace-nowrap`}
                 >
                   {formatCurrency(item.unitPrice)}
                 </td>
                 <td
                   className={`${
-                    isA5
-                      ? "px-3 py-2.5 text-xs"
-                      : "px-4 py-4 sm:px-6 text-sm"
+                    isA5 ? "px-3 py-2.5 text-xs" : "px-4 py-4 sm:px-6 text-sm"
                   } text-right font-medium text-slate-900 whitespace-nowrap`}
                 >
                   {formatCurrency(item.total)}

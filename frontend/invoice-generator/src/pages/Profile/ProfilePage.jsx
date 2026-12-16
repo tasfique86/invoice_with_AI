@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
-import { Loader2, User, Mail, Building, Phone, MapPin } from "lucide-react";
+import {
+  Loader2,
+  User,
+  Mail,
+  Building,
+  FileText,
+  Phone,
+  MapPin,
+} from "lucide-react";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPath";
 import toast from "react-hot-toast";
@@ -13,6 +21,7 @@ const ProfilePage = () => {
   const [formData, setFormData] = useState({
     name: "",
     businessName: "",
+    businessDescription: "",
     address: "",
     phone: "",
   });
@@ -22,6 +31,7 @@ const ProfilePage = () => {
       setFormData({
         name: user.name || "",
         businessName: user.businessName || "",
+        businessDescription: user.businessDescription || "",
         address: user.address || "",
         phone: user.phone || "",
       });
@@ -108,6 +118,15 @@ const ProfilePage = () => {
                 value={formData.businessName}
                 onChange={handleInputChange}
                 placeholder="Enter your business name"
+              />
+              <InputField
+                label="Business Description"
+                name="businessDescription"
+                icon={FileText}
+                type="text"
+                value={formData.businessDescription}
+                onChange={handleInputChange}
+                placeholder="e.g., Official Tax Invoice & Receipt or IT Solutions"
               />
               <TextAreaField
                 label="Address"

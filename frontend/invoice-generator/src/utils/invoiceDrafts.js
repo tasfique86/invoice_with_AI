@@ -70,7 +70,7 @@ export const hasMeaningfulDraftData = (formData) => {
   const hasMeta = Boolean(
     formData.dueDate?.trim() ||
       formData.notes?.trim() ||
-      (formData.paymentTerms && formData.paymentTerms !== "Net 15"),
+      (formData.paymentTerms && formData.paymentTerms !== "None"),
   );
 
   return hasBillTo || hasItems || hasMeta;
@@ -91,6 +91,7 @@ export const upsertDraft = (user, draftId, formData) => {
       dueDate: formData.dueDate || "",
       billFrom: {
         businessName: formData.billFrom?.businessName || "",
+        businessDescription: formData.billFrom?.businessDescription || "",
         email: formData.billFrom?.email || "",
         address: formData.billFrom?.address || "",
         phone: formData.billFrom?.phone || "",
@@ -110,7 +111,7 @@ export const upsertDraft = (user, draftId, formData) => {
           }))
         : [],
       notes: formData.notes || "",
-      paymentTerms: formData.paymentTerms || "Net 15",
+      paymentTerms: formData.paymentTerms || "None",
     },
   };
 

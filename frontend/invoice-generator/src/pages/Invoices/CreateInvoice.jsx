@@ -34,6 +34,7 @@ const buildEmptyFormData = (currentUser, invoiceNumber = "") => ({
   dueDate: "",
   billFrom: {
     businessName: currentUser?.businessName || "",
+    businessDescription: currentUser?.businessDescription || "",
     email: currentUser?.email || "",
     address: currentUser?.address || "",
     phone: currentUser?.phone || "",
@@ -41,7 +42,7 @@ const buildEmptyFormData = (currentUser, invoiceNumber = "") => ({
   billTo: { clientName: "", email: "", address: "", phone: "" },
   items: [{ ...DEFAULT_ITEM }],
   notes: "",
-  paymentTerms: "Net 15",
+  paymentTerms: "None",
   template: currentUser?.invoiceTemplate || DEFAULT_TEMPLATE_ID,
 });
 
@@ -50,8 +51,21 @@ const getInitialInvoiceState = (existingInvoice, user, locationState) => {
     return {
       formData: {
         ...existingInvoice,
-        invoiceDate: moment(existingInvoice.invoiceDate).format("YYYY-MM-DD"),
-        dueDate: moment(existingInvoice.dueDate).format("YYYY-MM-DD"),
+        billFrom: {
+          businessName: "",
+          businessDescription: "",
+          email: "",
+          address: "",
+          phone: "",
+          ...(existingInvoice.billFrom || {}),
+        },
+        invoiceDate: existingInvoice.invoiceDate
+          ? moment(existingInvoice.invoiceDate).format("YYYY-MM-DD")
+          : "",
+        dueDate: existingInvoice.dueDate
+          ? moment(existingInvoice.dueDate).format("YYYY-MM-DD")
+          : "",
+        paymentTerms: existingInvoice.paymentTerms || "None",
       },
       draftId: null,
       shouldAutoSaveOnMount: false,
@@ -71,6 +85,10 @@ const getInitialInvoiceState = (existingInvoice, user, locationState) => {
             businessName:
               savedDraft.data.billFrom?.businessName ||
               user?.businessName ||
+              "",
+            businessDescription:
+              savedDraft.data.billFrom?.businessDescription ||
+              user?.businessDescription ||
               "",
             email: savedDraft.data.billFrom?.email || user?.email || "",
             address: savedDraft.data.billFrom?.address || user?.address || "",
@@ -361,6 +379,7 @@ const CreateInvoiceForm = ({ existingInvoice, onSave }) => {
     }));
     const finalFormData = {
       ...formData,
+      dueDate: formData.dueDate || null,
       template:
         formData.template ||
         existingInvoice?.template ||
@@ -446,6 +465,13 @@ const CreateInvoiceForm = ({ existingInvoice, onSave }) => {
             name="businessName"
             value={formData.billFrom.businessName}
             onChange={(e) => handleInputChange(e, "billFrom")}
+          />
+          <InputField
+            label="Business Description"
+            name="businessDescription"
+            value={formData.billFrom.businessDescription || ""}
+            onChange={(e) => handleInputChange(e, "billFrom")}
+            placeholder="e.g., Official Tax Invoice & Receipt"
           />
           <InputField
             label="Email"
@@ -621,7 +647,7 @@ const CreateInvoiceForm = ({ existingInvoice, onSave }) => {
             name="paymentTerms"
             value={formData.paymentTerms}
             onChange={handleInputChange}
-            options={["Net 15", "Net 30", "Net 60", "Due on receipt"]}
+            options={["None", "Net 15", "Net 30", "Net 60", "Due on receipt"]}
           />
         </div>
         <div className="bg-white p-6 rounded-lg shadow-sm shadow-gray-100 border border-slate-200 flex flex-col justify-center">

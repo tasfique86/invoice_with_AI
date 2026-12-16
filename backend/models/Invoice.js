@@ -20,6 +20,7 @@ const invoiceSchema = new mongoose.Schema(
     dueDate: { type: Date },
     billFrom: {
       businessName: String,
+      businessDescription: { type: String, default: "" },
       email: String,
       address: String,
       phone: String,
@@ -36,7 +37,7 @@ const invoiceSchema = new mongoose.Schema(
     },
     paymentTerms: {
       type: String,
-      default: "Net 15",
+      default: "None",
     },
     subTotal: Number,
     taxTotal: Number,

@@ -19,6 +19,7 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
     businessName: { type: String, default: "" },
+    businessDescription: { type: String, default: "" },
     address: { type: String, default: "" },
     phone: { type: String, default: "" },
     invoiceTemplate: {

@@ -6,7 +6,8 @@ export const buildSampleInvoice = (user) => ({
   paymentTerms: "Net 15",
   billFrom: {
     businessName: user?.businessName || "Acme Studio Ltd.",
-    title: "Official Tax Invoice & Receipt",
+    businessDescription:
+      user?.businessDescription || "Official Tax Invoice & Receipt",
     address: user?.address || "House 24, Road 7, Dhanmondi, Dhaka",
     email: user?.email || "billing@acmestudio.com",
     phone: user?.phone || "+880 1711-000000",

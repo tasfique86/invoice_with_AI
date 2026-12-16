@@ -20,6 +20,14 @@ const ModernTemplate = ({ invoice, paperSize = "A4" }) => {
   const isA5 = paperSize === "A5";
   const billFrom = invoice?.billFrom || {};
   const billTo = invoice?.billTo || {};
+  const hasValidDueDate = Boolean(
+    invoice?.dueDate && !Number.isNaN(new Date(invoice.dueDate).getTime()),
+  );
+  const hasPaymentTerms = Boolean(
+    invoice?.paymentTerms &&
+      invoice.paymentTerms.trim() !== "" &&
+      invoice.paymentTerms.toLowerCase() !== "none",
+  );
 
   return (
     <div
@@ -34,16 +42,22 @@ const ModernTemplate = ({ invoice, paperSize = "A4" }) => {
         }`}
       >
         <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-blue-300 font-semibold">
-            {billFrom.title || "Official Invoice"}
-          </p>
           <h1
-            className={`font-bold tracking-tight mt-1 ${
+            className={`font-bold tracking-tight ${
               isA5 ? "text-xl" : "text-2xl sm:text-3xl"
             }`}
           >
             {billFrom.businessName}
           </h1>
+          {billFrom.businessDescription && (
+            <p
+              className={`font-medium text-blue-300 mt-1 ${
+                isA5 ? "text-xs" : "text-sm"
+              }`}
+            >
+              {billFrom.businessDescription}
+            </p>
+          )}
           <div
             className={`text-slate-300 mt-2 space-y-0.5 ${
               isA5 ? "text-[11px]" : "text-xs"
@@ -101,7 +115,11 @@ const ModernTemplate = ({ invoice, paperSize = "A4" }) => {
             {billTo.phone && <p className="text-slate-600">{billTo.phone}</p>}
           </div>
 
-          <div className="rounded-lg bg-slate-50 border border-slate-200 p-4 grid grid-cols-2 gap-3 content-center">
+          <div
+            className={`rounded-lg bg-slate-50 border border-slate-200 p-4 grid ${
+              hasValidDueDate ? "grid-cols-2" : "grid-cols-1"
+            } gap-3 content-center`}
+          >
             <div>
               <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 Invoice Date
@@ -110,22 +128,30 @@ const ModernTemplate = ({ invoice, paperSize = "A4" }) => {
                 {formatDate(invoice.invoiceDate || invoice.createdAt)}
               </p>
             </div>
-            <div>
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Due Date
-              </p>
-              <p className="font-semibold text-slate-800 mt-0.5">
-                {formatDate(invoice.dueDate)}
-              </p>
-            </div>
-            <div className="col-span-2 pt-2 border-t border-slate-200 flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Payment Terms
-              </span>
-              <span className="font-semibold text-slate-800">
-                {invoice.paymentTerms}
-              </span>
-            </div>
+            {hasValidDueDate && (
+              <div>
+                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                  Due Date
+                </p>
+                <p className="font-semibold text-slate-800 mt-0.5">
+                  {formatDate(invoice.dueDate)}
+                </p>
+              </div>
+            )}
+            {hasPaymentTerms && (
+              <div
+                className={`${
+                  hasValidDueDate ? "col-span-2" : ""
+                } pt-2 border-t border-slate-200 flex items-center justify-between`}
+              >
+                <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                  Payment Terms
+                </span>
+                <span className="font-semibold text-slate-800">
+                  {invoice.paymentTerms}
+                </span>
+              </div>
+            )}
           </div>
         </div>
 

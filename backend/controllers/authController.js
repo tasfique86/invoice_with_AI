@@ -33,6 +33,7 @@ exports.registerUser = async (req, res) => {
         email: user.email,
         token: generateToken(user._id),
         businessName: user.businessName || "",
+        businessDescription: user.businessDescription || "",
         address: user.address || "",
         phone: user.phone || "",
         invoiceTemplate: user.invoiceTemplate || "classic",
@@ -63,6 +64,7 @@ exports.loginUser = async (req, res) => {
         token: generateToken(user._id),
 
         businessName: user.businessName || "",
+        businessDescription: user.businessDescription || "",
         address: user.address || "",
         phone: user.phone || "",
         invoiceTemplate: user.invoiceTemplate || "classic",
@@ -89,6 +91,7 @@ exports.getMe = async (req, res) => {
       email: user.email,
 
       businessName: user.businessName || "",
+      businessDescription: user.businessDescription || "",
       address: user.address || "",
       phone: user.phone || "",
       invoiceTemplate: user.invoiceTemplate || "classic",
@@ -109,6 +112,8 @@ exports.updateUserProfile = async (req, res) => {
     if (user) {
       user.name = req.body.name || user.name;
       user.businessName = req.body.businessName ?? user.businessName;
+      user.businessDescription =
+        req.body.businessDescription ?? user.businessDescription;
       user.address = req.body.address ?? user.address;
       user.phone = req.body.phone ?? user.phone;
       if (req.body.invoiceTemplate) {
@@ -124,6 +129,7 @@ exports.updateUserProfile = async (req, res) => {
         name: updatedUser.name,
         email: updatedUser.email,
         businessName: updatedUser.businessName || "",
+        businessDescription: updatedUser.businessDescription || "",
         address: updatedUser.address || "",
         phone: updatedUser.phone || "",
         invoiceTemplate: updatedUser.invoiceTemplate || "classic",
